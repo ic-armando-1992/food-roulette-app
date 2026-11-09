@@ -4,6 +4,7 @@ import {
   ExternalLink,
   MapPin,
   RotateCw,
+  Share2,
   Sparkles,
   Star,
   Utensils,
@@ -22,8 +23,11 @@ import Animated, { FadeInUp } from 'react-native-reanimated';
 import { getApiResourceUrl } from '@/api/client';
 import { Button } from '@/components/ui/Button';
 import { notify } from '@/core/notifications/notify';
+import { TELEMETRY_EVENTS } from '@/core/telemetry/constants/telemetry.constants';
+import { trackProductEvent } from '@/core/telemetry/telemetry';
 import { OpeningHoursSection } from '@/features/discovery/components/OpeningHoursSection';
 import { FavoriteToggleButton } from '@/features/favorites/components/FavoriteToggleButton';
+import { shareRestaurant } from '@/features/sharing/services/sharing.service';
 import {
   CATEGORY_PRESENTATIONS,
   DISCOVERY_RESULT_LAYOUT,
@@ -108,6 +112,7 @@ export function RecommendationCard({
     string | null
   >(null);
   const [loadedPhotoKey, setLoadedPhotoKey] = useState<string | null>(null);
+  const [isSharing, setIsSharing] = useState(false);
   const photoFailed = failedPhotoRestaurantId === recommendation.id;
   const photoUrl = useMemo(
     () => (photo ? getApiResourceUrl(photo.url) : null),
@@ -133,6 +138,22 @@ export function RecommendationCard({
       onMapsOpened();
     } catch {
       notify.error(DISCOVERY_LABELS.error.mapsUnavailable);
+    }
+  };
+
+  const handleShare = async () => {
+    setIsSharing(true);
+    try {
+      const shared = await shareRestaurant(recommendation, mapsUri);
+      if (shared) {
+        trackProductEvent(TELEMETRY_EVENTS.restaurantShared, {
+          restaurantId: recommendation.id,
+        });
+      }
+    } catch {
+      notify.error(DISCOVERY_LABELS.error.sharingUnavailable);
+    } finally {
+      setIsSharing(false);
     }
   };
 
@@ -275,6 +296,13 @@ export function RecommendationCard({
             icon={<MapPin color={colors.primaryForeground} size={19} />}
             label={DISCOVERY_LABELS.actions.openMaps}
             onPress={() => void handleOpenMaps()}
+          />
+          <Button
+            icon={<Share2 color={colors.foreground} size={19} />}
+            label={DISCOVERY_LABELS.actions.shareRestaurant}
+            loading={isSharing}
+            onPress={() => void handleShare()}
+            variant="secondary"
           />
           <Button
             disabled={checkInResult?.status === 'verified'}

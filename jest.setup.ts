@@ -2,6 +2,13 @@ import { act } from '@testing-library/react-native';
 import { useNotificationStore } from '@/core/notifications/notification.store';
 
 jest.mock('expo-image');
+jest.mock('expo-sharing', () => ({
+  isAvailableAsync: jest.fn(async () => true),
+  shareAsync: jest.fn(async () => undefined),
+}));
+jest.mock('react-native-view-shot', () => ({
+  captureRef: jest.fn(async () => '/tmp/achievement-share.png'),
+}));
 jest.mock('expo-sqlite/kv-store', () => {
   const values = new Map<string, string>();
   return {

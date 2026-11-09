@@ -4,12 +4,18 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { Linking, Share } from 'react-native';
 
 import { useNotificationStore } from '@/core/notifications/notification.store';
+import { TELEMETRY_EVENTS } from '@/core/telemetry/constants/telemetry.constants';
+import { trackProductEvent } from '@/core/telemetry/telemetry';
 import { RecommendationCard } from '@/features/discovery/components/RecommendationCard';
 
 import { buildRecommendation } from '../../test-support/recommendation.fixture';
+
+jest.mock('@/core/telemetry/telemetry', () => ({
+  trackProductEvent: jest.fn(),
+}));
 
 describe('RecommendationCard', () => {
   const onMapsOpened = jest.fn();
@@ -17,6 +23,10 @@ describe('RecommendationCard', () => {
   beforeEach(() => {
     onMapsOpened.mockClear();
     jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    jest.spyOn(Share, 'share').mockResolvedValue({
+      action: Share.sharedAction,
+      activityType: 'test',
+    });
   });
 
   afterEach(() => {
@@ -87,6 +97,57 @@ describe('RecommendationCard', () => {
     expect(screen.queryByText('lunes: 9:00–22:00')).not.toBeOnTheScreen();
     fireEvent.press(screen.getByText('Horario'));
     expect(screen.getByText('lunes: 9:00–22:00')).toBeOnTheScreen();
+  });
+
+  it('shares useful restaurant details and records a privacy-limited event', async () => {
+    render(
+      <RecommendationCard
+        checkInResult={null}
+        favoriteDisabled={false}
+        isFavorite={false}
+        isFavoritePending={false}
+        isCheckInPending={false}
+        isRerolling={false}
+        onBack={jest.fn()}
+        onCheckIn={jest.fn()}
+        onFavoriteToggle={jest.fn()}
+        onMapsOpened={onMapsOpened}
+        onReroll={jest.fn()}
+        result={buildRecommendation()}
+      />,
+    );
+
+    fireEvent.press(screen.getByText('COMPARTIR'));
+
+    await waitFor(() => expect(Share.share).toHaveBeenCalledTimes(1));
+    expect(Share.share).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining(
+          'Encontré La Cocina de Prueba con Food Roulette',
+        ),
+      }),
+      { dialogTitle: 'Compartir restaurante' },
+    );
+    expect(Share.share).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining(
+          'https://maps.google.com/?cid=55555555-5555-4555-8555-555555555555',
+        ),
+      }),
+      expect.anything(),
+    );
+    expect(Share.share).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining(
+          'Descubre tu próximo lugar con Food Roulette 🎡',
+        ),
+      }),
+      expect.anything(),
+    );
+    expect(trackProductEvent).toHaveBeenCalledWith(
+      TELEMETRY_EVENTS.restaurantShared,
+      { restaurantId: '55555555-5555-4555-8555-555555555555' },
+    );
   });
 
   it('uses one accessible heart action for saving and removing', () => {
