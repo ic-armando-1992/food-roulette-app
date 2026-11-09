@@ -95,6 +95,7 @@ export function RecommendationCard({
   checkInResult,
   isCheckInPending,
   isRerolling,
+  rerollDisabled = false,
   onBack,
   onCheckIn,
   onFavoriteToggle,
@@ -318,7 +319,13 @@ export function RecommendationCard({
             onPress={onCheckIn}
             variant="secondary"
           />
+          {rerollDisabled ? (
+            <Text className="text-center text-sm text-mutedForeground">
+              {DISCOVERY_LABELS.error.noCredits}
+            </Text>
+          ) : null}
           <Button
+            disabled={rerollDisabled}
             icon={<RotateCw color={colors.foreground} size={20} />}
             label={
               isRerolling

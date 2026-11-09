@@ -73,6 +73,8 @@ export const DISCOVERY_LABELS = {
       'No pudimos abrir las opciones para compartir. Inténtalo de nuevo.',
     noResults:
       'No encontramos restaurantes cercanos con esas opciones. Prueba con un radio más amplio.',
+    noCredits:
+      'Ya usaste tus giros disponibles. Tu saldo gratis se renovará en el próximo corte diario.',
     serviceUnavailable:
       'El servicio de restaurantes no está disponible temporalmente. Inténtalo de nuevo.',
     timeout: 'La búsqueda tardó demasiado. Inténtalo de nuevo.',

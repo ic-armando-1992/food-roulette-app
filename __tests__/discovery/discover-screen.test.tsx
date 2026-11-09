@@ -31,6 +31,7 @@ const mockCheckInMutate = jest.fn();
 let mockLocationState: unknown;
 let mockRecommendationState: Record<string, unknown>;
 let mockCheckInState: Record<string, unknown>;
+let mockCreditState: Record<string, unknown>;
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
@@ -49,6 +50,9 @@ jest.mock('@/features/auth/providers/AuthProvider', () => ({
 }));
 jest.mock('@/features/achievements/hooks/useProgression', () => ({
   useProgression: () => ({ data: null }),
+}));
+jest.mock('@/features/credits/hooks/useCreditBalance', () => ({
+  useCreditBalance: () => mockCreditState,
 }));
 
 jest.mock('@/features/auth/services/auth-storage', () => ({
@@ -212,6 +216,19 @@ describe('DiscoverScreen', () => {
       mutate: mockCheckInMutate,
       reset: jest.fn(),
     };
+    mockCreditState = {
+      data: {
+        total: 5,
+        free: 5,
+        rewarded: 0,
+        purchased: 0,
+        dailyAllowance: 5,
+        renewsAt: '2030-01-02T00:00:00.000Z',
+      },
+      isError: false,
+      isPending: false,
+      isSuccess: true,
+    };
     jest.mocked(useAuth).mockReturnValue({
       beginGoogleAccountUpgrade: jest.fn(),
       confirmGoogleAccountSwitch: jest.fn(),
@@ -243,6 +260,21 @@ describe('DiscoverScreen', () => {
     expect(
       screen.queryByText('¿Quieres conservar tu progreso?'),
     ).not.toBeOnTheScreen();
+  });
+
+  it('shows the balance and disables spinning when no turns remain', () => {
+    mockCreditState = {
+      ...mockCreditState,
+      data: { ...(mockCreditState.data as object), total: 0, free: 0 },
+    };
+
+    render(<DiscoverScreen />);
+
+    expect(screen.getByText('0 giros disponibles')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Ya usaste tus giros disponibles.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'GIRAR RULETA' })).toBeDisabled();
   });
 
   it('restores the original header order without the Settings action', () => {

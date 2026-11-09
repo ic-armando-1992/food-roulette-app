@@ -49,6 +49,14 @@ export function buildRecommendation(
       provider: 'google_places',
       displayText: 'Google Maps',
     },
+    creditBalance: {
+      total: 4,
+      free: 4,
+      rewarded: 0,
+      purchased: 0,
+      dailyAllowance: 5,
+      renewsAt: '2030-01-02T00:00:00.000Z',
+    },
     ...responseOverrides,
   };
 }
