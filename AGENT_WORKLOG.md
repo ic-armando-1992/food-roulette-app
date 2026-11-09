@@ -1318,3 +1318,17 @@ Rolling log of recent meaningful activity. Archive older entries under
 - Blocker: none for Phase 7.
 - Next intended action: close the matching documentation commit, then audit and
   remediate dependency advisories on a separate Phase 12 fix branch.
+
+### 2026-11-08 — App dependency advisories remediated
+
+- **Command/action:** Aligned supported Expo SDK 57 patches and applied
+  compatible parser/glob overrides without moving to SDK 58; committed as
+  `96a0bb2`.
+- **Result:** Production and full audits report no critical, high or moderate
+  finding. Format, lint, typecheck, 184 tests, Expo Doctor 21/21 and Android/iOS
+  Hermes exports pass.
+- **Residual risk:** Low-severity `deepmerge` propagation remains only in the
+  Jest development toolchain because npm offers incompatible downgrades.
+- **Current phase/status:** Integrated into local `experimental` after Phase 7,
+  preserving `expo-sharing` and `react-native-view-shot` in the combined graph.
+- **Next intended action:** Place Phase 8 on the integrated baseline.

@@ -2,17 +2,14 @@
 
 ## Current phase
 
-Roadmap Phases 0--6 are complete in `experimental`. Phase 7 Sharing is complete
-and committed on its feature branch: restaurant results and hydrated favorites use
-the native text share sheet, while achievement details share a branded
-temporary PNG. No product API, database migration or deep-link dependency was
-introduced.
+Roadmap Phases 0--7 are integrated in `experimental`. Restaurant results and
+hydrated Favorites use native text sharing, achievement details share a branded
+temporary PNG, and the compatible Phase 12 dependency hardening is integrated.
 
 ## Current branch
 
-`feature/phase-7-sharing`, created from synchronized `experimental`. Product
-changes are committed at `537aad4`. No release tag was created and no branch
-was pushed or merged.
+`experimental`, containing local merge commits for Phase 7 Sharing and Phase 12
+dependency hardening. It is ahead of `origin/experimental`; nothing was pushed.
 
 ## Current environment status
 
@@ -31,6 +28,8 @@ Android and iOS pass with the new native modules included.
   files; locked-secret conditions remain concealed.
 - Successful restaurant share actions emit only the internal restaurant UUID
   through the extended App/API telemetry contract.
+- Supported Expo SDK 57 patches plus compatible URL/parser and glob overrides
+  remove every critical, high and moderate production/full-audit finding.
 
 - Added typed catalog, progress, summary, notification and acknowledgement API
   contracts without adding dependencies.
@@ -93,14 +92,9 @@ Android and iOS pass with the new native modules included.
 
 ## Active blocker(s)
 
-No code, automated-validation or product-acceptance blocker remains for Phase
-7. The product owner physically validated the native share sheet and captured
-achievement card on 2026-11-08 and accepted the experience without findings.
-
-The production dependency audit reports three high advisories through the
-SDK-compatible `expo-router` dependency tree. npm offers only breaking,
-SDK-incompatible forced upgrades; this is recorded for Phase 12/release
-hardening instead of applying an unsafe automatic downgrade/major upgrade.
+No Phase 7 or production dependency blocker remains. The full development audit
+retains only low-severity `deepmerge` propagation in Jest; npm offers
+incompatible Jest/Expo downgrades instead of a supported patched line.
 
 ## Important current decisions
 
@@ -126,5 +120,5 @@ hardening instead of applying an unsafe automatic downgrade/major upgrade.
 
 ## Next intended action
 
-Open or merge the reviewable Phase 7 PR when explicitly requested. Track and
-remediate the Expo Router audit findings on a separate Phase 12 fix branch.
+Rebase Phase 8 Credits / Spin Economy onto this integrated baseline, validate
+the combined tree and keep all changes local until push is explicitly requested.
