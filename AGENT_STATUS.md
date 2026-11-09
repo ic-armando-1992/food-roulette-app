@@ -2,34 +2,34 @@
 
 ## Current phase
 
-Roadmap Phases 0--7 are integrated in `experimental`. Restaurant results and
-hydrated Favorites use native text sharing, achievement details share a branded
-temporary PNG, and the compatible Phase 12 dependency hardening is integrated.
+Phase 8 Credits / Spin Economy is implemented locally and verified on its
+feature branch. Roulette now shows the authoritative server balance, refreshes
+it after every successful charged recommendation and blocks initial/reroll
+actions with a clear daily-renewal state at zero. Phase 7 Sharing and Phase 12
+dependency hardening are both integrated in the branch baseline.
 
 ## Current branch
 
-`experimental`, containing local merge commits for Phase 7 Sharing and Phase 12
-dependency hardening. It is ahead of `origin/experimental`; nothing was pushed.
+`feature/phase-8-credits`, rebased onto the locally integrated `experimental`
+baseline. Changes are local and not pushed or merged. No release tag exists.
 
 ## Current environment status
 
-Expo SDK 57.0.32, React Native 0.86.3 and Node.js 20.20.2 are active. Expo
-dependency validation and Expo Doctor 21/21 pass. Format, lint, strict
-typecheck, all 30 suites/187 tests and fresh offline Metro/Hermes exports for
-Android and iOS pass with the new native modules included.
+Expo SDK 57.0.32, React Native 0.86.3 and Node.js 20.20.2 are active. Combined
+Phase 7, dependency-hardening and Phase 8 validation is in progress. No ad SDK
+was added and no device claim is made for Phase 8.
 
 ## Completed milestones
 
-- Restaurant results and hydrated favorites expose a native share action with
-  name, optional address/rating, Maps destination and explicit Food Roulette
-  discovery/CTA copy.
-- Achievement details render a responsive branded card and share its temporary
-  PNG through the native sheet without media-library permission or persistent
-  files; locked-secret conditions remain concealed.
-- Successful restaurant share actions emit only the internal restaurant UUID
-  through the extended App/API telemetry contract.
-- Supported Expo SDK 57 patches plus compatible URL/parser and glob overrides
-  remove every critical, high and moderate production/full-audit finding.
+- Added typed balance contract/API query and owner-scoped TanStack Query key.
+- Roulette renders available Giros and keeps wheel/button disabled until an
+  authenticated balance is available.
+- Successful recommendation responses replace the cached post-charge balance
+  immediately, including rerolls.
+- Zero balance disables both entry points and rerolls, with a truthful daily
+  renewal message and no fake rewarded-ad CTA.
+- Existing account-switch/logout query clearing prevents cross-user balance
+  leakage.
 
 - Added typed catalog, progress, summary, notification and acknowledgement API
   contracts without adding dependencies.
@@ -92,14 +92,17 @@ Android and iOS pass with the new native modules included.
 
 ## Active blocker(s)
 
-No Phase 7 or production dependency blocker remains. The full development audit
-retains only low-severity `deepmerge` propagation in Jest; npm offers
-incompatible Jest/Expo downgrades instead of a supported patched line.
+No active Phase 8 code blocker. Rewarded ads are intentionally deferred to
+Phase 9 and purchases to Phase 10. Physical release validation remains Phase 13.
 
 ## Important current decisions
 
 - TanStack Query owns live server state; SQLite is a last-known offline cache,
   not a second authoritative database.
+- The App never calculates or grants credits. It renders the server response
+  and disables spending while that authority is unavailable.
+- User-facing terminology is Giros; ledger bucket/type terminology remains an
+  API implementation detail.
 - Queue persistence is namespaced by internal user ID and backend acknowledgement
   is the cross-device source of truth.
 - No image was regenerated, modified or encoded into SQLite/AsyncStorage.
@@ -113,12 +116,9 @@ incompatible Jest/Expo downgrades instead of a supported patched line.
 - The project remains mobile-only; the failed `--platform all` check was caused
   solely by the intentionally absent `react-native-web`. Android and iOS exports
   both pass independently.
-- Share cards use temporary PNG files and request no media-library permission.
-- Deep links remain deferred because the native share content already provides
-  the existing Maps destination and the roadmap does not require unrelated
-  infrastructure for Phase 7.
 
 ## Next intended action
 
-Rebase Phase 8 Credits / Spin Economy onto this integrated baseline, validate
-the combined tree and keep all changes local until push is explicitly requested.
+Phase 8 is committed locally. Begin Phase 9 Rewarded Ads only when explicitly
+requested. Do not expose a watch-ad action until completion can be verified
+server-side and credited idempotently.

@@ -1332,3 +1332,16 @@ Rolling log of recent meaningful activity. Archive older entries under
 - **Current phase/status:** Integrated into local `experimental` after Phase 7,
   preserving `expo-sharing` and `react-native-view-shot` in the combined graph.
 - **Next intended action:** Place Phase 8 on the integrated baseline.
+
+### 2026-11-09 — Phase 8 Giro balance and empty state completed
+
+- **Command/action:** Added the typed balance endpoint/query, server-response
+  cache update, visible Giro count and zero-balance guards for initial spins and
+  rerolls.
+- **Result:** Phase 8 product commit replayed cleanly after integrating Phase 7
+  and dependency hardening; combined validation follows.
+- **Relevant result summary:** The App never computes credits locally and shows
+  no fake ad action. Account switching/logout clears the owner-scoped balance.
+- **Current phase/status:** Phase 8 App is on the integrated local baseline.
+- **Next intended action:** Complete combined validation; do not push or merge
+  the Phase 8 feature branch implicitly.

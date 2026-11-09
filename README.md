@@ -577,8 +577,21 @@ multi-level celebrations use one durable sequential queue, while
 server-confirmed spin, Maps acceptance and verified-visit XP appears as grouped
 activity feedback. Reduced motion is honored.
 
-The current 50 definitions award XP only. Spendable credits/spins remain Phase
-8 scope and are not represented as a client-owned balance.
+The current 50 definitions award XP only. A future positive spin reward is
+credited server-side through the Phase 8 ledger.
+
+## 🎟️ Giros and credits
+
+The API is the sole balance authority. After authentication, the Roulette home
+queries `/v1/credits/balance`, shows the available Giros and disables both the
+wheel and primary action while the balance is unavailable or zero. A successful
+recommendation carries the post-charge balance, which replaces the matching
+TanStack Query cache immediately.
+
+At zero, the App shows the daily-renewal state and disables rerolls. It does not
+offer a fake ad action: the opt-in rewarded-ad CTA and server-verified reward
+belong to Phase 9. Account switching and logout already clear the private query
+cache, so a prior user's balance cannot remain visible.
 
 All 50 bundled images plus the locked-secret fallback ship in Android and iOS
 bundles. A versioned remote asset URL is preferred when configured, with disk
