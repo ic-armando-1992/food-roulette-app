@@ -2,28 +2,33 @@
 
 ## Current phase
 
-Roadmap Phases 0--6 are complete in `experimental`. Phase 6 Achievements
-delivered the 50-item collection, XP/level progression and the final Android
-grid/header/account presentation. API and App automated verification is green;
-the remaining device matrix is tracked as release-readiness work, not a Phase 6
-implementation blocker.
+Roadmap Phases 0--6 are complete in `experimental`; Phase 7 Sharing is complete
+and committed on its separate feature branch. Phase 12 dependency hardening is
+complete locally for every currently remediable App finding.
 
 ## Current branch
 
-`experimental`, synchronized with `origin/experimental`. The Phase 6 App
-delivery is integrated as `8f4a449`, the API delivery as `19e9f98`, and their
-documentation closeouts as `b16da19` and `23c4ad5`. No release tag was created.
+`fix/phase-12-dependency-vulnerabilities`, created from synchronized
+`experimental`. The dependency correction is committed at `96a0bb2`. No
+release tag was created and no branch was pushed or merged.
 
 ## Current environment status
 
-Expo SDK 57.0.31, React Native 0.86.3 and Node.js 20.20.2 are active. Format,
+Expo SDK 57.0.32, React Native 0.86.3 and Node.js 20.20.2 are active. Format,
 lint, strict typecheck and 30 suites/184 tests pass. Offline Metro/Hermes exports
 pass for Android and iOS and include all 50 official images plus the locked
-fallback. No device is currently visible through `adb`, so physical FPS/memory
-measurements were not claimed.
+fallback. Expo Doctor passes 21/21. Both production and full audits report no
+critical, high or moderate findings.
 
 ## Completed milestones
 
+- Aligned supported Expo SDK 57 patches and resolved `node-forge`, Zod,
+  `glob`, `minimatch`, `postcss-selector-parser`, `query-string` and
+  `decode-uri-component` advisories without moving to Expo SDK 58.
+- Kept Node 20 and Hermes compatibility by selecting `query-string` 9.5.1 with
+  patched `decode-uri-component` 0.5.1; Jest transforms the ESM-only modules.
+- Android and iOS Hermes exports prove the hardened URL parser is supported by
+  the actual native JavaScript engine.
 - Added typed catalog, progress, summary, notification and acknowledgement API
   contracts without adding dependencies.
 - Catalog and per-user progress use Expo SQLite persistence. Cached values render
@@ -85,10 +90,10 @@ measurements were not claimed.
 
 ## Active blocker(s)
 
-No active blocker remains for Phase 6. Bundled assets are the supported fallback
-without CDN credentials. Complete Android/iOS accessibility, large-font,
-reduced-motion and performance validation remains a Phase 13 release gate; no
-Android device is currently connected to `adb`.
+No production dependency blocker remains. The full audit retains ten
+low-severity toolchain package findings propagated from unpatched `deepmerge`
+inside Jest. npm proposes incompatible Jest/Expo downgrades, so they remain a
+tracked upstream follow-up rather than a mobile-runtime release blocker.
 
 ## Important current decisions
 
@@ -110,6 +115,7 @@ Android device is currently connected to `adb`.
 
 ## Next intended action
 
-Begin Phase 7 Sharing from synchronized `experimental` when explicitly
-requested. Before a store release, execute the deferred physical Android/iOS
-progression and accessibility matrix.
+After the completed Phase 7 and dependency-hardening branches are
+reviewed/integrated, begin Phase 8 Credits / Spin Economy. Before a store
+release, execute the deferred physical Android/iOS progression and
+accessibility matrix.

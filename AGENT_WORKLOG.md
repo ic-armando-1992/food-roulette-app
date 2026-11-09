@@ -1191,3 +1191,27 @@ Rolling log of recent meaningful activity. Archive older entries under
   dependency or recent achievement-card correction was reverted.
 - Result: format, Expo lint, strict typecheck, all 30 suites/184 tests and fresh
   Android/iOS Metro-Hermes exports pass after the restoration.
+
+### 2026-11-08 — App dependency advisories remediated
+
+- Timestamp: 2026-11-08.
+- Command/action: created `fix/phase-12-dependency-vulnerabilities` from
+  synchronized `experimental`, aligned supported Expo SDK 57 patches and added
+  compatible overrides for the vulnerable transitive packages; committed the
+  correction as `96a0bb2`.
+- Result: success. Production and full audits report zero critical, high or
+  moderate findings.
+- Compatibility decision: rejected `query-string` 10 after Hermes correctly
+  failed its unsupported RegExp `v` flags. Selected `query-string` 9.5.1 with
+  patched `decode-uri-component` 0.5.1, retained Node 20, and transformed the
+  ESM modules only for Jest.
+- Relevant result summary: format, Expo lint, strict typecheck, all 30
+  suites/184 tests, Expo Doctor 21/21 and fresh Android/iOS Metro-Hermes exports
+  pass. No product behavior, permission or API contract changed.
+- Residual risk: Ten low-severity package findings are propagation from
+  unpatched `deepmerge` inside Jest. npm proposes incompatible Jest/Expo
+  downgrades, so no forced change was accepted.
+- Current phase/status: Phase 12 dependency hardening is complete for all
+  currently remediable App findings; push/PR/merge remain unperformed.
+- Next intended action: review/integrate Phase 7 and this fix branch, then begin
+  Phase 8 Credits / Spin Economy.
