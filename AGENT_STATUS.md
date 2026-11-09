@@ -2,27 +2,35 @@
 
 ## Current phase
 
-Roadmap Phases 0--6 are complete in `experimental`. Phase 6 Achievements
-delivered the 50-item collection, XP/level progression and the final Android
-grid/header/account presentation. API and App automated verification is green;
-the remaining device matrix is tracked as release-readiness work, not a Phase 6
-implementation blocker.
+Roadmap Phases 0--6 are complete in `experimental`. Phase 7 Sharing is complete
+and committed on its feature branch: restaurant results and hydrated favorites use
+the native text share sheet, while achievement details share a branded
+temporary PNG. No product API, database migration or deep-link dependency was
+introduced.
 
 ## Current branch
 
-`experimental`, synchronized with `origin/experimental`. The Phase 6 App
-delivery is integrated as `8f4a449`, the API delivery as `19e9f98`, and their
-documentation closeouts as `b16da19` and `23c4ad5`. No release tag was created.
+`feature/phase-7-sharing`, created from synchronized `experimental`. Product
+changes are committed at `537aad4`. No release tag was created and no branch
+was pushed or merged.
 
 ## Current environment status
 
-Expo SDK 57.0.31, React Native 0.86.3 and Node.js 20.20.2 are active. Format,
-lint, strict typecheck and 30 suites/184 tests pass. Offline Metro/Hermes exports
-pass for Android and iOS and include all 50 official images plus the locked
-fallback. No device is currently visible through `adb`, so physical FPS/memory
-measurements were not claimed.
+Expo SDK 57.0.32, React Native 0.86.3 and Node.js 20.20.2 are active. Expo
+dependency validation and Expo Doctor 21/21 pass. Format, lint, strict
+typecheck, all 30 suites/187 tests and fresh offline Metro/Hermes exports for
+Android and iOS pass with the new native modules included.
 
 ## Completed milestones
+
+- Restaurant results and hydrated favorites expose a native share action with
+  name, optional address/rating, Maps destination and explicit Food Roulette
+  discovery/CTA copy.
+- Achievement details render a responsive branded card and share its temporary
+  PNG through the native sheet without media-library permission or persistent
+  files; locked-secret conditions remain concealed.
+- Successful restaurant share actions emit only the internal restaurant UUID
+  through the extended App/API telemetry contract.
 
 - Added typed catalog, progress, summary, notification and acknowledgement API
   contracts without adding dependencies.
@@ -85,10 +93,14 @@ measurements were not claimed.
 
 ## Active blocker(s)
 
-No active blocker remains for Phase 6. Bundled assets are the supported fallback
-without CDN credentials. Complete Android/iOS accessibility, large-font,
-reduced-motion and performance validation remains a Phase 13 release gate; no
-Android device is currently connected to `adb`.
+No code, automated-validation or product-acceptance blocker remains for Phase
+7. The product owner physically validated the native share sheet and captured
+achievement card on 2026-11-08 and accepted the experience without findings.
+
+The production dependency audit reports three high advisories through the
+SDK-compatible `expo-router` dependency tree. npm offers only breaking,
+SDK-incompatible forced upgrades; this is recorded for Phase 12/release
+hardening instead of applying an unsafe automatic downgrade/major upgrade.
 
 ## Important current decisions
 
@@ -107,9 +119,12 @@ Android device is currently connected to `adb`.
 - The project remains mobile-only; the failed `--platform all` check was caused
   solely by the intentionally absent `react-native-web`. Android and iOS exports
   both pass independently.
+- Share cards use temporary PNG files and request no media-library permission.
+- Deep links remain deferred because the native share content already provides
+  the existing Maps destination and the roadmap does not require unrelated
+  infrastructure for Phase 7.
 
 ## Next intended action
 
-Begin Phase 7 Sharing from synchronized `experimental` when explicitly
-requested. Before a store release, execute the deferred physical Android/iOS
-progression and accessibility matrix.
+Open or merge the reviewable Phase 7 PR when explicitly requested. Track and
+remediate the Expo Router audit findings on a separate Phase 12 fix branch.

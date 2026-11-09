@@ -6,10 +6,12 @@ import {
   waitFor,
 } from '@testing-library/react-native';
 import { PropsWithChildren } from 'react';
-import { Linking } from 'react-native';
+import { Linking, Share } from 'react-native';
 
 import { FavoriteListItem } from '@/api/contracts/favorites';
 import { getFavorites, removeFavorite } from '@/api/endpoints/favorites.api';
+import { TELEMETRY_EVENTS } from '@/core/telemetry/constants/telemetry.constants';
+import { trackProductEvent } from '@/core/telemetry/telemetry';
 import { useAuth } from '@/features/auth/providers/AuthProvider';
 import { FavoritesScreen } from '@/features/favorites/screens/FavoritesScreen';
 
@@ -26,6 +28,10 @@ jest.mock('@/api/endpoints/favorites.api', () => ({
 
 jest.mock('@/features/auth/providers/AuthProvider', () => ({
   useAuth: jest.fn(),
+}));
+
+jest.mock('@/core/telemetry/telemetry', () => ({
+  trackProductEvent: jest.fn(),
 }));
 
 const favorite: FavoriteListItem = {
@@ -68,13 +74,17 @@ describe('FavoritesScreen', () => {
     });
     jest.mocked(removeFavorite).mockResolvedValue();
     jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    jest.spyOn(Share, 'share').mockResolvedValue({
+      action: Share.sharedAction,
+      activityType: 'test',
+    });
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it('shows a hydrated favorite, opens Maps and removes it', async () => {
+  it('shows a hydrated favorite, opens Maps, shares it and removes it', async () => {
     jest
       .mocked(getFavorites)
       .mockResolvedValueOnce({ favorites: [favorite] })
@@ -99,6 +109,29 @@ describe('FavoritesScreen', () => {
       expect(Linking.openURL).toHaveBeenCalledWith(
         'https://maps.example.test/favorite',
       ),
+    );
+
+    fireEvent.press(screen.getByText('COMPARTIR'));
+    await waitFor(() => expect(Share.share).toHaveBeenCalledTimes(1));
+    expect(Share.share).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining(
+          'Encontré La Cocina Favorita con Food Roulette',
+        ),
+      }),
+      { dialogTitle: 'Compartir restaurante' },
+    );
+    expect(Share.share).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining(
+          'Descubre tu próximo lugar con Food Roulette 🎡',
+        ),
+      }),
+      expect.anything(),
+    );
+    expect(trackProductEvent).toHaveBeenCalledWith(
+      TELEMETRY_EVENTS.restaurantShared,
+      { restaurantId: favorite.restaurantId },
     );
 
     fireEvent.press(
@@ -132,6 +165,38 @@ describe('FavoritesScreen', () => {
     await screen.findByText('Aún no tienes favoritos');
     fireEvent.press(screen.getByRole('button', { name: 'Volver a la ruleta' }));
     expect(mockBack).toHaveBeenCalledTimes(1);
+
+    view.unmount();
+    queryClient.clear();
+  });
+
+  it('shares a hydrated favorite even when it has no Maps URI', async () => {
+    jest.mocked(getFavorites).mockResolvedValue({
+      favorites: [
+        {
+          ...favorite,
+          restaurant: favorite.restaurant
+            ? { ...favorite.restaurant, mapsUri: undefined }
+            : null,
+        },
+      ],
+    });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { gcTime: Infinity, retry: false } },
+    });
+    const wrapper = ({ children }: PropsWithChildren) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const view = render(<FavoritesScreen />, { wrapper });
+
+    await screen.findByText('La Cocina Favorita');
+    expect(screen.queryByText('ABRIR EN MAPAS')).not.toBeOnTheScreen();
+    fireEvent.press(screen.getByText('COMPARTIR'));
+
+    await waitFor(() => expect(Share.share).toHaveBeenCalledTimes(1));
+    const sharedContent = jest.mocked(Share.share).mock.calls[0]?.[0];
+    expect(sharedContent?.message).toContain('La Cocina Favorita');
+    expect(sharedContent?.message).not.toContain('Ver en Maps:');
 
     view.unmount();
     queryClient.clear();

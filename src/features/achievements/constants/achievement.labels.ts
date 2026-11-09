@@ -21,6 +21,7 @@ export const ACHIEVEMENT_LABELS = {
   celebrationTitle: '¡Logro desbloqueado!',
   continue: 'Continuar',
   viewAchievements: 'Ver mis logros',
+  shareAchievement: 'COMPARTIR LOGRO',
   filters: {
     all: 'Todos',
     unlocked: 'Desbloqueados',
@@ -45,6 +46,10 @@ export const ACHIEVEMENT_LABELS = {
     refresh: 'No pudimos actualizar. Conservamos tu última copia disponible.',
     empty: 'Aún no hay logros disponibles.',
     emptyFilter: 'No hay logros que coincidan con este filtro.',
+    sharing:
+      'No pudimos preparar este logro para compartir. Inténtalo de nuevo.',
+    sharingUnavailable:
+      'Las opciones para compartir no están disponibles en este dispositivo.',
   },
   actions: {
     retry: 'Reintentar',
