@@ -1,15 +1,13 @@
-const { expo } = require('./app.json');
+module.exports = ({ config }) => {
+  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
+  const iosUrlScheme = iosClientId?.endsWith('.apps.googleusercontent.com')
+    ? `com.googleusercontent.apps.${iosClientId.slice(0, -'.apps.googleusercontent.com'.length)}`
+    : null;
 
-const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
-const iosUrlScheme = iosClientId?.endsWith('.apps.googleusercontent.com')
-  ? `com.googleusercontent.apps.${iosClientId.slice(0, -'.apps.googleusercontent.com'.length)}`
-  : null;
-
-module.exports = {
-  expo: {
-    ...expo,
+  return {
+    ...config,
     plugins: [
-      ...expo.plugins,
+      ...(config.plugins ?? []),
       ...(iosUrlScheme
         ? [
             [
@@ -21,5 +19,5 @@ module.exports = {
           ]
         : []),
     ],
-  },
+  };
 };
