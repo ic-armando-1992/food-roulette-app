@@ -1381,3 +1381,6 @@ Rolling log of recent meaningful activity. Archive older entries under
   the next midnight UTC. The overnight rollover was not observed live.
 - The product owner closed the flow with the current configurable allowance of
   five free Giros per UTC day. Unused daily Giros expire at the next cutoff.
+- Integration CI required newer SDK 57 patches. Aligned the Expo packages and
+  patched the affected dependency overrides. Expo's compatibility check and
+  the critical npm audit threshold pass locally.

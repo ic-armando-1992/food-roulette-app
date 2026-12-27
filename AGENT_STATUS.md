@@ -18,7 +18,7 @@ acceptance record.
 
 ## Current environment status
 
-Expo SDK 57.0.32, React Native 0.86.3 and Node.js 20.20.2 are active. The
+Expo SDK 57.0.34, React Native 0.86.3 and Node.js 20.20.2 are active. The
 renewal-time refinement passes formatting, strict typecheck, uncached Expo lint
 and the complete 32-suite/191-test App suite. On December 27, the product owner
 confirmed the renewal time on a physical Android device. API records confirmed
