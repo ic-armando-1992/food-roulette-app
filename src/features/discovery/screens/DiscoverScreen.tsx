@@ -46,6 +46,7 @@ import { useAchievementNotifications } from '@/features/achievements/providers/A
 import { useProgression } from '@/features/achievements/hooks/useProgression';
 import { useCreditBalance } from '@/features/credits/hooks/useCreditBalance';
 import { CREDIT_LABELS } from '@/features/credits/constants/credit.labels';
+import { formatCreditRenewal } from '@/features/credits/utils/formatCreditRenewal';
 
 function BrandHeader({
   actionsDisabled = false,
@@ -447,7 +448,10 @@ export function DiscoverScreen() {
                 {CREDIT_LABELS.empty}
               </Text>
               <Text className="mt-1 text-center text-sm text-mutedForeground">
-                {CREDIT_LABELS.renews}
+                {CREDIT_LABELS.renews(
+                  credits.data?.dailyAllowance ?? 0,
+                  formatCreditRenewal(credits.data?.renewsAt),
+                )}
               </Text>
             </View>
           ) : null}

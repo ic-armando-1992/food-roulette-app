@@ -274,6 +274,9 @@ describe('DiscoverScreen', () => {
     expect(
       screen.getByText('Ya usaste tus giros disponibles.'),
     ).toBeOnTheScreen();
+    expect(
+      screen.getByText(/Recibirás 5 giros gratis el .+ \(hora local\)\./),
+    ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'GIRAR RULETA' })).toBeDisabled();
   });
 

@@ -5,19 +5,24 @@
 Phase 8 Credits / Spin Economy is implemented locally and verified on its
 feature branch. Roulette now shows the authoritative server balance, refreshes
 it after every successful charged recommendation and blocks initial/reroll
-actions with a clear daily-renewal state at zero. Phase 7 Sharing and Phase 12
-dependency hardening are both integrated in the branch baseline.
+actions with a clear daily-renewal state at zero. The empty state now renders
+the server-provided renewal instant in the device's local date and time. Phase
+7 Sharing and Phase 12 dependency hardening are both integrated in the branch
+baseline.
 
 ## Current branch
 
 `feature/phase-8-credits`, rebased onto the locally integrated `experimental`
-baseline. Changes are local and not pushed or merged. No release tag exists.
+baseline. The branch includes the renewal-time refinement and the Android
+acceptance record.
 
 ## Current environment status
 
-Expo SDK 57.0.32, React Native 0.86.3 and Node.js 20.20.2 are active. Combined
-Phase 7, dependency-hardening and Phase 8 validation is in progress. No ad SDK
-was added and no device claim is made for Phase 8.
+Expo SDK 57.0.32, React Native 0.86.3 and Node.js 20.20.2 are active. The
+renewal-time refinement passes formatting, strict typecheck, uncached Expo lint
+and the complete 32-suite/191-test App suite. On December 27, the product owner
+confirmed the renewal time on a physical Android device. API records confirmed
+successful recommendations and a one-Giro debit for each result.
 
 ## Completed milestones
 
@@ -26,8 +31,9 @@ was added and no device claim is made for Phase 8.
   authenticated balance is available.
 - Successful recommendation responses replace the cached post-charge balance
   immediately, including rerolls.
-- Zero balance disables both entry points and rerolls, with a truthful daily
-  renewal message and no fake rewarded-ad CTA.
+- Zero balance disables both entry points and rerolls, and shows the configured
+  daily grant plus the API `renewsAt` instant formatted in the device's local
+  date and time. No fake rewarded-ad CTA is present.
 - Existing account-switch/logout query clearing prevents cross-user balance
   leakage.
 
@@ -119,6 +125,6 @@ Phase 9 and purchases to Phase 10. Physical release validation remains Phase 13.
 
 ## Next intended action
 
-Phase 8 is committed locally. Begin Phase 9 Rewarded Ads only when explicitly
-requested. Do not expose a watch-ad action until completion can be verified
-server-side and credited idempotently.
+The Phase 8 Giro flow is accepted. Keep the configurable daily allowance at
+five for this closeout. Phase 9 Rewarded Ads requires a provider and a
+server-side completion verification contract.

@@ -1345,3 +1345,39 @@ Rolling log of recent meaningful activity. Archive older entries under
 - **Current phase/status:** Phase 8 App is on the integrated local baseline.
 - **Next intended action:** Complete combined validation; do not push or merge
   the Phase 8 feature branch implicitly.
+
+### 2026-11-09 — Exact local Giro renewal time added
+
+- **Command/action:** Replaced the generic zero-balance renewal message with the
+  API-provided `renewsAt` instant formatted in the device's local date and time,
+  while retaining a safe generic fallback for absent or invalid values.
+- **Result:** Formatting, strict typecheck, uncached Expo lint, 22 focused tests
+  and the complete 32-suite/191-test App suite pass.
+- **Relevant result summary:** The empty state now states the configured daily
+  grant and exact local renewal date/time. The server UTC boundary and credit
+  rules are unchanged; no ad CTA, SDK, endpoint or dependency was added.
+- **Current phase/status:** Phase 8 refinement is implemented and automatically
+  verified locally; physical copy validation remains.
+- **Blocker:** None.
+- **Next intended action:** Verify the rendered local time on the target device,
+  then commit/publish only when requested.
+
+### 2026-12-09 — Android USB API connection restored
+
+- **Cause:** The connected Android device had a Metro USB mapping on port
+  8081 but no API mapping on port 3000. The API and PostGIS were healthy in WSL.
+- **Action and verification:** Restored `adb reverse tcp:3000 tcp:3000`.
+  A request from the phone to `127.0.0.1:3000/health` returned HTTP 200 and
+  reported the database up.
+- **Remaining verification:** Retry the account in the app and continue the
+  Phase 8 device acceptance checks.
+
+### 2026-12-27 — Phase 8 Giro flow accepted on Android
+
+- The Android app reached the local API over USB. API records showed successful
+  Google Places recommendations and a debit of one Giro per successful result.
+- At zero balance, the product owner saw the renewal date and time in the
+  device's time zone. The displayed December 27 renewal at 4:00 p.m. matched
+  the next midnight UTC. The overnight rollover was not observed live.
+- The product owner closed the flow with the current configurable allowance of
+  five free Giros per UTC day. Unused daily Giros expire at the next cutoff.
