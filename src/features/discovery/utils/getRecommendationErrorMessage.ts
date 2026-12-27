@@ -22,6 +22,10 @@ export function getRecommendationErrorMessage(error: unknown): string {
     return DISCOVERY_LABELS.error.noResults;
   }
 
+  if (error.status === 402) {
+    return DISCOVERY_LABELS.error.noCredits;
+  }
+
   if (error.status !== undefined && error.status >= 500) {
     return DISCOVERY_LABELS.error.serviceUnavailable;
   }

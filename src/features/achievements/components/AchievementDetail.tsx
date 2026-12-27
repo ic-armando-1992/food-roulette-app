@@ -1,30 +1,61 @@
-import { X } from 'lucide-react-native';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { formatLongDate } from '@/core/utils/format-date';
-import colors from '@/theme/colors.json';
+import { Share2, X } from 'lucide-react-native';
+import { useRef, useState } from 'react';
 import {
-  ACHIEVEMENT_FEATURED_ART_CONTAINER_SIZE,
-  ACHIEVEMENT_FEATURED_IMAGE_SIZE,
-  ACHIEVEMENT_RARITY_COLORS,
-} from '../constants/achievement.constants';
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { Button } from '@/components/ui/Button';
+import { notify } from '@/core/notifications/notify';
+import { formatLongDate } from '@/core/utils/format-date';
+import { ACHIEVEMENT_SHARE_CARD } from '@/features/sharing/constants/sharing.constants';
+import { shareAchievementCard } from '@/features/sharing/services/sharing.service';
+import colors from '@/theme/colors.json';
+import { ACHIEVEMENT_RARITY_COLORS } from '../constants/achievement.constants';
 import { ACHIEVEMENT_LABELS } from '../constants/achievement.labels';
 import { AchievementDetailProps } from '../types/achievement.types';
 import { isLockedSecret } from '../utils/achievement-ui';
-import { AchievementArt } from './AchievementArt';
+import { AchievementShareCard } from './AchievementShareCard';
 
 export function AchievementDetail({
   achievement,
   onClose,
 }: AchievementDetailProps) {
+  const { width } = useWindowDimensions();
+  const shareCardRef = useRef<View>(null);
+  const [isSharing, setIsSharing] = useState(false);
   if (!achievement) return null;
   const color = ACHIEVEMENT_RARITY_COLORS[achievement.rarity];
   const unlocked = Boolean(achievement.unlockedAt);
   const concealed = isLockedSecret(achievement);
-  const name = concealed ? ACHIEVEMENT_LABELS.secret.name : achievement.name;
   const description = concealed
     ? ACHIEVEMENT_LABELS.secret.description
     : achievement.description;
   const target = concealed ? null : achievement.target;
+  const shareCardSize = Math.min(
+    ACHIEVEMENT_SHARE_CARD.maximumSize,
+    Math.max(
+      ACHIEVEMENT_SHARE_CARD.minimumSize,
+      width - ACHIEVEMENT_SHARE_CARD.screenHorizontalInset,
+    ),
+  );
+
+  const handleShare = async () => {
+    setIsSharing(true);
+    try {
+      const availability = await shareAchievementCard(shareCardRef);
+      if (availability === 'unavailable') {
+        notify.error(ACHIEVEMENT_LABELS.error.sharingUnavailable);
+      }
+    } catch {
+      notify.error(ACHIEVEMENT_LABELS.error.sharing);
+    } finally {
+      setIsSharing(false);
+    }
+  };
 
   return (
     <Modal animationType="fade" onRequestClose={onClose} transparent visible>
@@ -45,16 +76,11 @@ export function AchievementDetail({
             contentContainerClassName="items-center pb-10"
             showsVerticalScrollIndicator={false}
           >
-            <AchievementArt
+            <AchievementShareCard
               achievement={achievement}
-              concealed={concealed}
-              containerSize={ACHIEVEMENT_FEATURED_ART_CONTAINER_SIZE}
-              size={ACHIEVEMENT_FEATURED_IMAGE_SIZE}
-              transitionDuration={160}
+              ref={shareCardRef}
+              size={shareCardSize}
             />
-            <Text className="mt-3 text-center text-3xl font-black text-foreground">
-              {name}
-            </Text>
             <Text className="mt-1 font-extrabold uppercase" style={{ color }}>
               {ACHIEVEMENT_LABELS.rarity[achievement.rarity]}
             </Text>
@@ -81,6 +107,14 @@ export function AchievementDetail({
                 )}
               </Text>
             ) : null}
+            <View className="mt-5 w-full">
+              <Button
+                icon={<Share2 color={colors.primaryForeground} size={19} />}
+                label={ACHIEVEMENT_LABELS.shareAchievement}
+                loading={isSharing}
+                onPress={() => void handleShare()}
+              />
+            </View>
           </ScrollView>
         </View>
       </View>

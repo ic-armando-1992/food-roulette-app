@@ -1,5 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import * as Sharing from 'expo-sharing';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react-native';
 import { View } from 'react-native';
+import { captureRef } from 'react-native-view-shot';
 import { UserAchievement } from '@/api/contracts/achievements';
 import { AchievementCard } from '@/features/achievements/components/AchievementCard';
 import { AchievementCelebration } from '@/features/achievements/components/AchievementCelebration';
@@ -50,6 +57,12 @@ const achievement: UserAchievement = {
 };
 
 describe('Achievement UI', () => {
+  beforeEach(() => {
+    jest.mocked(Sharing.isAvailableAsync).mockResolvedValue(true);
+    jest.mocked(Sharing.shareAsync).mockResolvedValue(undefined);
+    jest.mocked(captureRef).mockResolvedValue('/tmp/achievement-share.png');
+  });
+
   it('registers every official image plus the locked fallback', () => {
     expect(Object.keys(ACHIEVEMENT_ASSETS)).toHaveLength(51);
     expect(ACHIEVEMENT_ASSETS.first_spin).toBeDefined();
@@ -255,6 +268,35 @@ describe('Achievement UI', () => {
     ).toBeOnTheScreen();
     expect(screen.queryByText('Accept at midnight')).not.toBeOnTheScreen();
     expect(screen.getByText('Logro secreto')).toBeOnTheScreen();
+  });
+
+  it('renders and shares a branded achievement card as a temporary PNG', async () => {
+    render(
+      <AchievementDetail
+        achievement={{
+          ...achievement,
+          progress: 1,
+          unlockedAt: '2026-10-25T12:00:00Z',
+        }}
+        onClose={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('achievement-share-card')).toBeOnTheScreen();
+    expect(screen.getByText('FOOD ROULETTE')).toBeOnTheScreen();
+    expect(screen.getByText('¡Logro desbloqueado!')).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByText('COMPARTIR LOGRO'));
+
+    await waitFor(() => expect(captureRef).toHaveBeenCalledTimes(1));
+    expect(Sharing.shareAsync).toHaveBeenCalledWith(
+      'file:///tmp/achievement-share.png',
+      {
+        dialogTitle: 'Compartir logro de Food Roulette',
+        mimeType: 'image/png',
+        UTI: 'public.png',
+      },
+    );
   });
 
   it('builds unique cached filters and filters 100 items without mutation', () => {

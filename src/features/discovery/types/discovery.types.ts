@@ -77,6 +77,7 @@ export type RecommendationCardProps = {
   isFavorite: boolean;
   isFavoritePending: boolean;
   isRerolling: boolean;
+  rerollDisabled?: boolean;
   isCheckInPending: boolean;
   onBack: () => void;
   onCheckIn: () => void;

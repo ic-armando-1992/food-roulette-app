@@ -22,6 +22,7 @@ export const DISCOVERY_LABELS = {
     openMaps: 'ABRIR EN MAPAS',
     openSettings: 'ABRIR AJUSTES',
     retry: 'INTENTAR DE NUEVO',
+    shareRestaurant: 'COMPARTIR',
     spin: 'GIRAR RULETA',
     spinAgain: 'GIRAR OTRA VEZ',
     spinning: 'GIRANDO…',
@@ -68,8 +69,12 @@ export const DISCOVERY_LABELS = {
       'No pudimos conectarnos al servicio de restaurantes. Revisa tu conexión e inténtalo de nuevo.',
     mapsUnavailable:
       'No pudimos abrir Maps. Revisa que tengas una aplicación de mapas disponible e inténtalo de nuevo.',
+    sharingUnavailable:
+      'No pudimos abrir las opciones para compartir. Inténtalo de nuevo.',
     noResults:
       'No encontramos restaurantes cercanos con esas opciones. Prueba con un radio más amplio.',
+    noCredits:
+      'Ya usaste tus giros disponibles. Tu saldo gratis se renovará en el próximo corte diario.',
     serviceUnavailable:
       'El servicio de restaurantes no está disponible temporalmente. Inténtalo de nuevo.',
     timeout: 'La búsqueda tardó demasiado. Inténtalo de nuevo.',

@@ -44,6 +44,9 @@ import { TELEMETRY_EVENTS } from '@/core/telemetry/constants/telemetry.constants
 import colors from '@/theme/colors.json';
 import { useAchievementNotifications } from '@/features/achievements/providers/AchievementNotificationsProvider';
 import { useProgression } from '@/features/achievements/hooks/useProgression';
+import { useCreditBalance } from '@/features/credits/hooks/useCreditBalance';
+import { CREDIT_LABELS } from '@/features/credits/constants/credit.labels';
+import { formatCreditRenewal } from '@/features/credits/utils/formatCreditRenewal';
 
 function BrandHeader({
   actionsDisabled = false,
@@ -118,6 +121,7 @@ export function DiscoverScreen() {
   const router = useRouter();
   const achievementNotifications = useAchievementNotifications();
   const progression = useProgression();
+  const credits = useCreditBalance();
   const radiusMeters = useDiscoveryStore((state) => state.radiusMeters);
   const setRadiusMeters = useDiscoveryStore((state) => state.setRadiusMeters);
   const {
@@ -148,6 +152,8 @@ export function DiscoverScreen() {
   const stopAnimationResolver = useRef<(() => void) | null>(null);
   const rouletteSessionId = useRef<string | null>(null);
   const isSpinning = roulettePhase !== 'idle';
+  const creditsReady = credits.isSuccess;
+  const hasCredits = creditsReady && (credits.data?.total ?? 0) > 0;
   const favorite = useFavoriteStatus(
     view === 'result' && !isSpinning
       ? (displayedResult?.recommendation.id ?? '')
@@ -197,6 +203,7 @@ export function DiscoverScreen() {
     if (
       locationState.status !== 'granted' ||
       recommendation.isPending ||
+      !hasCredits ||
       requestInFlight.current
     ) {
       return;
@@ -362,6 +369,7 @@ export function DiscoverScreen() {
             isFavoritePending={favorite.isPending}
             isCheckInPending={checkIn.isPending}
             isRerolling={isSpinning}
+            rerollDisabled={!hasCredits}
             onBack={() => {
               recommendation.reset();
               rouletteSessionId.current = null;
@@ -425,6 +433,28 @@ export function DiscoverScreen() {
           <Text className="mt-2 text-center text-base text-mutedForeground">
             {DISCOVERY_LABELS.home.subtitle}
           </Text>
+          <View className="mt-3 rounded-full bg-surfaceSecondary px-4 py-2">
+            <Text className="text-sm font-bold text-foreground">
+              {credits.isPending
+                ? CREDIT_LABELS.loading
+                : credits.isError
+                  ? CREDIT_LABELS.unavailable
+                  : CREDIT_LABELS.available(credits.data?.total ?? 0)}
+            </Text>
+          </View>
+          {creditsReady && !hasCredits ? (
+            <View className="mt-3 rounded-2xl bg-surface p-4">
+              <Text className="text-center font-bold text-foreground">
+                {CREDIT_LABELS.empty}
+              </Text>
+              <Text className="mt-1 text-center text-sm text-mutedForeground">
+                {CREDIT_LABELS.renews(
+                  credits.data?.dailyAllowance ?? 0,
+                  formatCreditRenewal(credits.data?.renewsAt),
+                )}
+              </Text>
+            </View>
+          ) : null}
           <View className="mt-4">
             <LocationPill state={locationState} />
           </View>
@@ -432,14 +462,14 @@ export function DiscoverScreen() {
 
         <View className="my-5 items-center">
           <RouletteSpinner
-            disabled={!locationReady}
+            disabled={!locationReady || !hasCredits}
             onSpinRequest={() => void requestRecommendation(false)}
             phase="idle"
           />
         </View>
 
         <Button
-          disabled={!locationReady}
+          disabled={!locationReady || !hasCredits}
           icon={<Sparkles color={colors.primaryForeground} size={21} />}
           label={DISCOVERY_LABELS.actions.spin}
           onPress={() => void requestRecommendation(false)}

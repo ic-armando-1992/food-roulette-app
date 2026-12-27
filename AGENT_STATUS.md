@@ -2,27 +2,40 @@
 
 ## Current phase
 
-Roadmap Phases 0--6 are complete in `experimental`. Phase 6 Achievements
-delivered the 50-item collection, XP/level progression and the final Android
-grid/header/account presentation. API and App automated verification is green;
-the remaining device matrix is tracked as release-readiness work, not a Phase 6
-implementation blocker.
+Phase 8 Credits / Spin Economy is implemented locally and verified on its
+feature branch. Roulette now shows the authoritative server balance, refreshes
+it after every successful charged recommendation and blocks initial/reroll
+actions with a clear daily-renewal state at zero. The empty state now renders
+the server-provided renewal instant in the device's local date and time. Phase
+7 Sharing and Phase 12 dependency hardening are both integrated in the branch
+baseline.
 
 ## Current branch
 
-`experimental`, synchronized with `origin/experimental`. The Phase 6 App
-delivery is integrated as `8f4a449`, the API delivery as `19e9f98`, and their
-documentation closeouts as `b16da19` and `23c4ad5`. No release tag was created.
+`feature/phase-8-credits`, rebased onto the locally integrated `experimental`
+baseline. The branch includes the renewal-time refinement and the Android
+acceptance record.
 
 ## Current environment status
 
-Expo SDK 57.0.31, React Native 0.86.3 and Node.js 20.20.2 are active. Format,
-lint, strict typecheck and 30 suites/184 tests pass. Offline Metro/Hermes exports
-pass for Android and iOS and include all 50 official images plus the locked
-fallback. No device is currently visible through `adb`, so physical FPS/memory
-measurements were not claimed.
+Expo SDK 57.0.34, React Native 0.86.3 and Node.js 20.20.2 are active. The
+renewal-time refinement passes formatting, strict typecheck, uncached Expo lint
+and the complete 32-suite/191-test App suite. On December 27, the product owner
+confirmed the renewal time on a physical Android device. API records confirmed
+successful recommendations and a one-Giro debit for each result.
 
 ## Completed milestones
+
+- Added typed balance contract/API query and owner-scoped TanStack Query key.
+- Roulette renders available Giros and keeps wheel/button disabled until an
+  authenticated balance is available.
+- Successful recommendation responses replace the cached post-charge balance
+  immediately, including rerolls.
+- Zero balance disables both entry points and rerolls, and shows the configured
+  daily grant plus the API `renewsAt` instant formatted in the device's local
+  date and time. No fake rewarded-ad CTA is present.
+- Existing account-switch/logout query clearing prevents cross-user balance
+  leakage.
 
 - Added typed catalog, progress, summary, notification and acknowledgement API
   contracts without adding dependencies.
@@ -85,15 +98,17 @@ measurements were not claimed.
 
 ## Active blocker(s)
 
-No active blocker remains for Phase 6. Bundled assets are the supported fallback
-without CDN credentials. Complete Android/iOS accessibility, large-font,
-reduced-motion and performance validation remains a Phase 13 release gate; no
-Android device is currently connected to `adb`.
+No active Phase 8 code blocker. Rewarded ads are intentionally deferred to
+Phase 9 and purchases to Phase 10. Physical release validation remains Phase 13.
 
 ## Important current decisions
 
 - TanStack Query owns live server state; SQLite is a last-known offline cache,
   not a second authoritative database.
+- The App never calculates or grants credits. It renders the server response
+  and disables spending while that authority is unavailable.
+- User-facing terminology is Giros; ledger bucket/type terminology remains an
+  API implementation detail.
 - Queue persistence is namespaced by internal user ID and backend acknowledgement
   is the cross-device source of truth.
 - No image was regenerated, modified or encoded into SQLite/AsyncStorage.
@@ -110,6 +125,6 @@ Android device is currently connected to `adb`.
 
 ## Next intended action
 
-Begin Phase 7 Sharing from synchronized `experimental` when explicitly
-requested. Before a store release, execute the deferred physical Android/iOS
-progression and accessibility matrix.
+The Phase 8 Giro flow is accepted. Keep the configurable daily allowance at
+five for this closeout. Phase 9 Rewarded Ads requires a provider and a
+server-side completion verification contract.

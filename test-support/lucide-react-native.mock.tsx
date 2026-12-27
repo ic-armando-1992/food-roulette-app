@@ -29,6 +29,7 @@ export const MapPin = Icon;
 export const RotateCw = Icon;
 export const Search = Icon;
 export const Settings = Icon;
+export const Share2 = Icon;
 export const Sparkles = Icon;
 export const Star = Icon;
 export const TriangleAlert = Icon;

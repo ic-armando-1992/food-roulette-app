@@ -1,4 +1,5 @@
 import { XpOperationResult } from './achievements';
+import { CreditBalance } from './credits';
 
 export const PRICE_LEVELS = [
   'FREE',
@@ -76,4 +77,5 @@ export type RandomRecommendationResponse = {
     displayText: string;
   } | null;
   progressionUpdate?: XpOperationResult | null;
+  creditBalance: CreditBalance;
 };

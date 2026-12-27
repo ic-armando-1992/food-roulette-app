@@ -1,14 +1,23 @@
 import { Image } from 'expo-image';
-import { ExternalLink, Heart, MapPin, Utensils } from 'lucide-react-native';
+import {
+  ExternalLink,
+  Heart,
+  MapPin,
+  Share2,
+  Utensils,
+} from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 
 import { getApiResourceUrl } from '@/api/client';
 import { Button } from '@/components/ui/Button';
 import { notify } from '@/core/notifications/notify';
+import { TELEMETRY_EVENTS } from '@/core/telemetry/constants/telemetry.constants';
+import { trackProductEvent } from '@/core/telemetry/telemetry';
 import { formatLongDate } from '@/core/utils/format-date';
 import { FAVORITES_LABELS } from '@/features/favorites/constants/favorites.labels';
 import { FavoriteCardProps } from '@/features/favorites/types/favorites.types';
+import { shareRestaurant } from '@/features/sharing/services/sharing.service';
 import colors from '@/theme/colors.json';
 
 export function FavoriteCard({
@@ -23,6 +32,7 @@ export function FavoriteCard({
     [photo],
   );
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
   const savedDate = formatLongDate(item.createdAt, 'es-MX');
 
   const openMaps = async () => {
@@ -34,6 +44,24 @@ export function FavoriteCard({
       await Linking.openURL(restaurant.mapsUri);
     } catch {
       notify.error(FAVORITES_LABELS.error.maps);
+    }
+  };
+
+  const share = async () => {
+    if (!restaurant) return;
+
+    setIsSharing(true);
+    try {
+      const shared = await shareRestaurant(restaurant, restaurant.mapsUri);
+      if (shared) {
+        trackProductEvent(TELEMETRY_EVENTS.restaurantShared, {
+          restaurantId: restaurant.id,
+        });
+      }
+    } catch {
+      notify.error(FAVORITES_LABELS.error.sharing);
+    } finally {
+      setIsSharing(false);
     }
   };
 
@@ -94,13 +122,22 @@ export function FavoriteCard({
                 </Text>
               </View>
             ) : null}
-            {restaurant.mapsUri ? (
+            <View className="gap-3">
+              {restaurant.mapsUri ? (
+                <Button
+                  icon={<MapPin color={colors.primaryForeground} size={18} />}
+                  label={FAVORITES_LABELS.actions.openMaps}
+                  onPress={() => void openMaps()}
+                />
+              ) : null}
               <Button
-                icon={<MapPin color={colors.primaryForeground} size={18} />}
-                label={FAVORITES_LABELS.actions.openMaps}
-                onPress={() => void openMaps()}
+                icon={<Share2 color={colors.foreground} size={18} />}
+                label={FAVORITES_LABELS.actions.share}
+                loading={isSharing}
+                onPress={() => void share()}
+                variant="secondary"
               />
-            ) : null}
+            </View>
           </>
         ) : (
           <Text className="font-bold text-foreground">
